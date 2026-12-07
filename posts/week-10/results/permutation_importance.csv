@@ -1,0 +1,39 @@
+model,feature,label,rmse_increase,sd
+Lasso,admission_rate,Admission rate,0.002755653478328346,0.0006285142642250508
+Lasso,sat_average,Average SAT,0.0014632542107276408,0.0004915323459848646
+Lasso,annual_cost,Annual cost of attendance,0.005214431812665918,0.0013528425999936734
+Lasso,log_instruction_spending,Instruction spending per student,0.00028232079093927314,0.00024180568676859492
+Lasso,faculty_salary_monthly,Faculty salary,0.05646838446677735,0.004603706773703799
+Lasso,pell_share,Share receiving Pell grants,0.0031453685912325316,0.0010521487620093902
+Lasso,log_family_income,Students' median family income,0.06986257666096601,0.0046865943362871705
+Lasso,first_generation_share,First-generation share,0.0005677030785007966,0.0002596585484336983
+Lasso,average_entry_age,Average age at entry,0.004479572213540713,0.002091396851759881
+Lasso,women_share,Share women,0.002657971755201834,0.0007992781850131289
+Lasso,part_time_share,Part-time share,-0.00013917706763225772,9.017898902339008e-05
+Lasso,log_undergraduates,Undergraduate enrollment,0.0,0.0
+Lasso,stem_share,STEM degree share,0.014620675575485801,0.0018018744640798598
+Lasso,business_share,Business degree share,0.004432694450027324,0.0014998903206468878
+Lasso,health_share,Health degree share,0.05397776969398181,0.00358413015210448
+Lasso,education_share,Education degree share,2.524570933383948e-06,2.642192538195896e-06
+Lasso,control,Public / private,0.0028253606597744645,0.0013607087604706762
+Lasso,locale,"City, suburb, town or rural",0.0003346336832311466,0.00028093357805283084
+Lasso,region,Census region,0.01273103039132336,0.001975754432189216
+Gradient boosting,admission_rate,Admission rate,0.0028933532475014447,0.000921162149881538
+Gradient boosting,sat_average,Average SAT,0.004846119475046823,0.0007466905707856539
+Gradient boosting,annual_cost,Annual cost of attendance,0.012404345734852369,0.002205610443572093
+Gradient boosting,log_instruction_spending,Instruction spending per student,0.0005283318351332601,0.0006462183204544507
+Gradient boosting,faculty_salary_monthly,Faculty salary,0.08807863819594987,0.007657939149187613
+Gradient boosting,pell_share,Share receiving Pell grants,0.008550246467602158,0.0025891212804738544
+Gradient boosting,log_family_income,Students' median family income,0.06520385745823383,0.0035355637551237043
+Gradient boosting,first_generation_share,First-generation share,0.0011174346977918166,0.000816756182088294
+Gradient boosting,average_entry_age,Average age at entry,0.004552850435265366,0.0012939830738301489
+Gradient boosting,women_share,Share women,0.006332979520038992,0.0015172555170130891
+Gradient boosting,part_time_share,Part-time share,0.0006850763175540508,0.00019466187851246153
+Gradient boosting,log_undergraduates,Undergraduate enrollment,0.002687745723031896,0.0009400572027816584
+Gradient boosting,stem_share,STEM degree share,0.012949529164789923,0.0015260311785297697
+Gradient boosting,business_share,Business degree share,0.005750496913745244,0.0010486322905416045
+Gradient boosting,health_share,Health degree share,0.04042941414467393,0.0033481481564570387
+Gradient boosting,education_share,Education degree share,0.0009021558035937127,0.000437120844950399
+Gradient boosting,control,Public / private,0.0007593762762412128,0.0003468530495578859
+Gradient boosting,locale,"City, suburb, town or rural",0.0002659246106295097,0.0005002130297409956
+Gradient boosting,region,Census region,0.0063344679505294476,0.0014312193835802906

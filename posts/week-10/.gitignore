@@ -1,0 +1,5 @@
+data/raw/*.zip
+results/models/
+.venv/
+__pycache__/
+.DS_Store

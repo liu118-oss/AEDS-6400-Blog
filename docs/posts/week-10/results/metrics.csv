@@ -1,0 +1,50 @@
+metric,value
+n_colleges,1768
+n_train,1414
+n_test,354
+n_without_earnings,125
+median_earnings,58950.0
+p10_earnings,41774.4
+p90_earnings,84332.59999999999
+sat_missing_share,0.4411764705882353
+chosen_model,Gradient boosting
+bench_cv_rmse,0.2868817939124098
+bench_test_rmse,0.2801311308701341
+bench_test_mae,12954.195820052508
+bench_test_r2,-0.0006990255577219
+bench_train_rmse,0.287258356762554
+lasso_cv_rmse,0.1426447152524524
+lasso_test_rmse,0.1479384587845985
+lasso_test_mae,5987.383794577571
+lasso_test_r2,0.7209108790584071
+lasso_train_rmse,0.1343088264713359
+rf_cv_rmse,0.1333605212348291
+rf_test_rmse,0.1291003043593541
+rf_test_mae,5399.999649729049
+rf_test_r2,0.787462650562698
+rf_train_rmse,0.0490672757423553
+gb_cv_rmse,0.1301669670602173
+gb_test_rmse,0.1299371613305748
+gb_test_mae,5413.092765424179
+gb_test_r2,0.7846982908905384
+gb_train_rmse,0.0650593661263797
+gb_lasso_gap,-0.0180012974540237
+gb_lasso_lo,-0.0284423783181197
+gb_lasso_hi,-0.0079287631552101
+gb_rf_gap,0.0008368569712206
+gb_rf_lo,-0.0046880419574479
+gb_rf_hi,0.0065109315800178
+pdp_faculty_salary_monthly_low,51711.68681293148
+pdp_faculty_salary_monthly_high,76318.11644508319
+pdp_log_family_income_low,52296.55370446792
+pdp_log_family_income_high,67252.6804182207
+pdp_health_share_low,58830.579895745264
+pdp_health_share_high,76660.46580135247
+top1_feature,Faculty salary
+top1_gb,0.08807863819594987
+top2_feature,Students' median family income
+top2_gb,0.06520385745823383
+top3_feature,Health degree share
+top3_gb,0.04042941414467393
+top4_feature,STEM degree share
+top4_gb,0.012949529164789923

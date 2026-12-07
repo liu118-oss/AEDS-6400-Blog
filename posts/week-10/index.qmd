@@ -1,0 +1,80 @@
+---
+title: "Can a College's Profile Predict What Its Graduates Earn?"
+author: "Jin Liu"
+description: "Comparing a simple benchmark, Lasso, random forests and gradient boosting on College Scorecard data, and asking what the winning model learned."
+date: "2026-12-07"
+categories: [Python, machine learning, education, earnings]
+format:
+  html:
+    toc: true
+execute:
+  echo: false
+  warning: false
+resources:
+  - README.md
+  - requirements.txt
+  - code/*.py
+  - data/processed/*.csv
+  - data/raw/source_manifest.json
+  - results/*.csv
+---
+
+```{r}
+#| include: false
+metrics <- read.csv("results/metrics.csv", stringsAsFactors = FALSE)
+txt <- function(key) metrics$value[metrics$metric == key]
+m <- function(key) as.numeric(txt(key))
+lp <- function(key) sprintf("%.1f", 100 * m(key))            # log points, about %
+dol <- function(key) paste0("$", formatC(m(key), format = "f", digits = 0, big.mark = ","))
+k <- function(key) paste0("$", round(m(key) / 1000), ",000")
+n <- function(key) formatC(m(key), format = "d", big.mark = ",")
+r2 <- function(key) sprintf("%.2f", m(key))
+```
+
+## Can you tell from the brochure?
+
+Choosing a college means guessing about the future. Families can see a school's price, admission rate and majors, but the outcome many care about most, what graduates earn, arrives a decade later. Among four-year colleges, the middle 80% have median earnings between `r k("p10_earnings")` and `r k("p90_earnings")` ten years after students enroll.
+
+**Can a college's publicly available profile predict its graduates' earnings, and does a flexible machine-learning model do better than a simple linear one?** The answer is practical: the federal College Scorecard reports no earnings for `r n("n_without_earnings")` currently operating four-year colleges in my sample frame. A reliable model could fill those gaps and show which signals in a profile carry information.
+
+## Setting up a fair contest
+
+I use the U.S. Department of Education's [College Scorecard](https://collegescorecard.ed.gov/data/), keeping `r n("n_colleges")` currently operating colleges that mainly award bachelor's degrees and report earnings. The outcome is median earnings ten years after entry for students who received federal aid, on a log scale so that errors read as percentages. The 19 predictors are things a student could see before enrolling: selectivity, cost, spending, faculty pay, student background, the mix of degrees, and type and location. I exclude completion, debt and repayment rates, which are measured after enrollment and are close cousins of the outcome.
+
+The models compete against a **simple benchmark**: predict every college at the training average. The contestants are **Lasso**, a linear regression that shrinks weak coefficients to zero; a **random forest**, which averages hundreds of decision trees; and **gradient boosting**, which adds small trees one at a time, each correcting the last. Gradient boosting handles missing values directly, which matters because `r sprintf("%.0f%%", 100 * m("sat_missing_share"))` of these colleges report no average SAT. For the other models, I fill gaps with the median and add an indicator for each missing value.
+
+I set aside a random 20% of colleges (`r n("n_test")`) as a **test set** and did not touch it until the end. On the other `r n("n_train")`, five-fold **cross-validation** tuned each model's settings, such as Lasso's penalty, tree depth and the boosting learning rate. I chose the final model by cross-validated error, so the test set provides an honest final check rather than another round of tuning.
+
+## Trees predict best, but they tie each other
+
+![Root mean squared error (RMSE) on the held-out test set (bars) and in cross-validation on the training set (dots). Lower is better.](results/01_model_errors.png)
+
+Every model improves sharply on the benchmark, whose typical error is `r lp("bench_test_rmse")`%. Lasso cuts it to `r lp("lasso_test_rmse")`%, and both tree models to about `r lp("gb_test_rmse")`%. In dollars, gradient boosting misses a college's median earnings by `r dol("gb_test_mae")` on average, compared with `r dol("lasso_test_mae")` for Lasso and `r dol("bench_test_mae")` for the benchmark. It explains `r sprintf("%.0f%%", 100 * m("gb_test_r2"))` of the variation in log earnings across test colleges.
+
+Are these gaps real? Resampling the test colleges 2,000 times puts the gradient-boosting advantage over Lasso between `r sprintf("%.1f", -100 * m("gb_lasso_hi"))` and `r sprintf("%.1f", -100 * m("gb_lasso_lo"))` points: small, but consistently positive. The gap between the two tree models, from `r sprintf("%.1f", 100 * m("gb_rf_lo"))` to `r sprintf("%.1f", 100 * m("gb_rf_hi"))` points, includes zero. Earnings appear to depend on interactions and thresholds that trees capture and a linear model misses, but which tree method is used matters little.
+
+## What the model learned
+
+![Permutation importance: how much test error rises when one feature's values are randomly shuffled.](results/02_permutation_importance.png)
+
+**Permutation importance** shuffles one feature at a time in the test set and measures how much worse the model becomes. The three strongest signals are average faculty salary, students' median family income and the share of degrees in health fields. Both models agree. Selectivity measures such as SAT and admission rate matter surprisingly little. They overlap heavily with family income and faculty pay, so shuffling one costs little while the others still carry the information.
+
+![Partial dependence: the model's average prediction as one feature changes, with all other features held at their observed values.](results/03_partial_dependence.png)
+
+Partial dependence shows the direction and shape. Moving faculty salary from the 5th to the 95th percentile raises predicted earnings from `r k("pdp_faculty_salary_monthly_low")` to `r k("pdp_faculty_salary_monthly_high")`; the same move in family income raises them from `r k("pdp_log_family_income_low")` to `r k("pdp_log_family_income_high")`. The rise with health share likely reflects nursing-focused colleges, whose graduates enter a well-paid field.
+
+These are **predictive patterns, not causal effects**. Faculty pay likely signals institutional wealth and expensive local labor markets, and family income signals who enrolls. Raising professors' salaries would not by itself raise graduates' pay.
+
+## Which model I would choose
+
+I would choose **gradient boosting**. It had the lowest cross-validated error before I looked at the test set, and the test confirmed it: it matches the random forest while fitting the training data less tightly (`r lp("gb_train_rmse")`% training error versus `r lp("rf_train_rmse")`%), and handles missing SAT scores without imputation. If transparency mattered more than accuracy, for example in a published formula, Lasso would be a defensible alternative: its average miss is only about `r paste0("$", round(m("lasso_test_mae") - m("gb_test_mae"), -1))` larger per college.
+
+The limits matter. Earnings cover only federally aided students, who entered about a decade before their earnings were measured, while the predictors describe colleges today. Medians do not show the spread within a college, and earnings are not adjusted for local living costs.
+
+## Takeaway
+
+A college's public profile predicts its graduates' typical earnings to within about `r sprintf("%.0f", 100 * m("gb_test_rmse"))`%, and tree-based models beat both the average and a linear model. **The strongest signals, though, describe what a college can afford and whom it enrolls, so a prediction tells a student what to expect, not what a college will do for them.**
+
+---
+
+*Data: U.S. Department of Education, College Scorecard, institution-level "most recent cohorts" file (November 2026 release). [Data and methods](README.md) · [GitHub: code and data](https://github.com/liu118-oss/AEDS-6400-Blog/tree/main/posts/week-10).*
