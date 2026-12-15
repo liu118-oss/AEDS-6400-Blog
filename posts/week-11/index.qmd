@@ -1,0 +1,83 @@
+---
+title: "How Long Does It Take for Rate Hikes to Cool Inflation?"
+author: "Jin Liu"
+description: "Using a Bayesian VAR estimated with MCMC, I track how prices and output respond to a surprise Fed rate increase. Headline prices fall within months, but core inflation barely moves."
+date: "2026-12-14"
+categories: [Python, Bayesian, VAR, monetary policy, inflation]
+format:
+  html:
+    toc: true
+execute:
+  echo: false
+  warning: false
+resources:
+  - README.md
+  - requirements.txt
+  - code/*.py
+  - data/processed/*.csv
+  - data/raw/source_manifest.json
+  - results/*.csv
+---
+
+```{r}
+#| include: false
+metrics <- read.csv("results/metrics.csv", stringsAsFactors = FALSE)
+txt <- function(key) metrics$value[metrics$metric == key]
+m <- function(key) as.numeric(txt(key))
+p2 <- function(key) sprintf("%.2f", abs(m(key)))              # size of a % change
+pr <- function(key) sprintf("%.0f%%", 100 * m(key))            # a probability
+n <- function(key) formatC(round(m(key)), format = "d", big.mark = ",")
+f1 <- function(key) sprintf("%.1f", m(key))
+```
+
+## Why the lag is hard to see
+
+In `r txt("first_hike")`, the Federal Reserve started raising interest rates faster than at any time in forty years. Headline inflation peaked `r n("headline_peak_lag")` months later, in `r txt("headline_peak_month")`, at `r f1("headline_peak")`%. Core inflation, which leaves out food and energy, did not peak until `r txt("core_peak_month")`. Did the rate hikes cause this, or did energy prices just fall on their own?
+
+**How long does it take for a surprise rate increase to bring prices down, and which prices move first?** This matters because the Fed has to act long before it can see the results.
+
+The raw data cannot answer this. The Fed usually raises rates *because* it sees inflation coming, so high rates and rising prices often show up together. A vector autoregression (VAR) helps only partly. It predicts each variable from the past of all of them, but when rates rise unexpectedly, the model cannot tell whether the Fed chose to tighten or was simply reacting to news about prices and output. To separate the two, we need one extra assumption, and that assumption is what turns a VAR into a *structural* VAR.
+
+## Finding the surprise in a rate change
+
+My VAR uses six monthly variables from 1988 to 2019 (`r n("n_months")` months, stopping before COVID): a measure of Fed policy surprises, industrial production, headline CPI, core CPI, commodity prices and the two-year Treasury yield.
+
+The surprise measure comes from [Bauer and Swanson (2023)](https://www.frbsf.org/research-and-insights/data-and-indicators/monetary-policy-surprises/). Interest-rate futures prices already include the moves investors expect. The surprise is how much those prices change in the 30 minutes around a Fed announcement, after removing the part that could have been guessed from earlier economic data. For example, if markets expect a 0.25 point hike and the Fed raises rates by 0.50, the surprise is 0.25. No other economic news comes out in such a short window, so the change comes from the Fed.
+
+My key assumption is about order: **the surprise comes first.** Nothing else in the same month can change it, but all the other variables can react to it right away. A typical month's surprise is about `r sprintf("%.0f", m("surprise_sd_bp"))` basis points (one basis point is 0.01 percentage point), so I look at a 10 basis point surprise.
+
+Figure 1 shows why this matters. The textbook approach puts the two-year yield last and treats any unexplained jump in it as a policy shock. With that approach, prices are `r p2("std_cpi_h24_median")`% *higher* two years after a rate increase (`r pr("std_cpi_h24_prob_above_zero")` probability of a rise). Economists call this the "price puzzle". It happens because the "shock" still includes the Fed reacting to inflation it already saw coming. With the surprise measure, prices go down instead.
+
+![Figure 1. Headline CPI after a rate shock, using two different assumptions. Lines are the middle estimates; shaded areas are 68% and 90% credible intervals.](results/01_price_puzzle.png)
+
+## Estimating it the Bayesian way
+
+With 12 months of lags, each equation has `r n("n_coef")` coefficients but only `r n("n_fit_months")` months of data. If I estimated all of them freely, the model would end up fitting noise. The Bayesian approach starts from a **prior**, a belief held before looking at the data: each variable is probably close to its value last month, and what happened a year ago matters less than what happened last month. The **likelihood** measures how well a set of coefficients fits the data. Putting the two together gives the **posterior**, the range of coefficient values that fit both the prior and the data.
+
+The posterior is too complicated to write down as a formula, so I use **Markov chain Monte Carlo (MCMC)** to draw samples from it. The method I use, called a Gibbs sampler, breaks one hard problem into two easy ones and switches back and forth: guess the coefficients assuming we know how big the model's errors are, then guess the size of the errors assuming we know the coefficients. After thousands of rounds, the guesses behave like draws from the posterior. I ran `r n("n_chains")` chains, each from a different starting point, threw away the first 1,000 draws of each and kept `r n("n_draws")` draws in total.
+
+![Figure 2. Every kept draw of two key results. Each color is one chain.](results/02_convergence.png)
+
+In Figure 2, the four chains overlap completely. R-hat compares the chains with each other: its largest value across all `r n("n_diag")` results is `r sprintf("%.3f", m("max_rhat"))`, and anything near 1 means they agree. The effective sample size counts how many truly independent draws the chains are worth: the smallest is `r n("min_ess")`, far more than needed.
+
+## Headline prices fall fast, core prices barely move
+
+![Figure 3. Responses to a 10 basis point surprise rate increase.](results/03_responses.png)
+
+In Figure 3, each line is the middle estimate, and the shaded bands are credible intervals: there is a 68% (dark) or 90% (light) probability that the true response lies inside them.
+
+After the surprise, the two-year yield rises by about `r sprintf("%.0f", m("yield_h0"))` basis points in the same month (`r pr("yield_h0_prob_above_zero")` probability that it rises). Prices react quickly. Commodity prices fall by up to `r p2("comm_trough_median")`% within `r n("comm_trough_month")` months. Headline CPI hits its lowest point after just `r n("cpi_trough_month")` months, `r p2("cpi_trough_median")`% lower than it would otherwise be, and there is a `r pr("cpi_trough_prob_below_zero")` probability that it falls. Output reacts later: industrial production is lowest after `r n("ip_trough_month")` months, down `r p2("ip_trough_median")`% (`r pr("ip_trough_prob_below_zero")` probability of a decline), and returns to normal after about `r n("ip_recover_month")` months.
+
+Core prices are different. After 12 months, core CPI is only `r sprintf("%.3f", abs(m("core_h12_median")))`% lower, about `r sprintf("%.0f%%", 100 * m("core_to_headline_h12"))` of the drop in headline CPI. Even after two years, the probability that core prices have fallen at all is only `r pr("core_h24_prob_below_zero")`. The quick drop in headline prices likely comes from energy and raw materials, whose prices change every day in markets. Most other prices change slowly.
+
+The 2022 experience, which was not used to estimate the model, looks similar. Headline inflation peaked `r n("headline_peak_lag")` months after the first hike, and core inflation `r n("core_peak_lag")` months after. By December 2023, headline inflation had fallen `r f1("headline_fall_to_dec2023")` percentage points from its peak, `r f1("fall_ratio")` times as much as core inflation's `r f1("core_fall_to_dec2023")` points. Supply problems were also easing then, so this supports the model but does not prove it.
+
+There are limits. The results depend on my ordering assumption and on 1988–2019 patterns still holding today, and the ranges are wide because the surprise moves the two-year yield only a little.
+
+## Takeaway
+
+**A surprise rate increase brings down fast-moving prices, like energy and commodities, within a few months, and slows output within about half a year. Core inflation, which the Fed watches closely, responds much more slowly, and even after two years it is not clear that it has fallen.**
+
+---
+
+*Data: Federal Reserve Bank of San Francisco, monetary policy surprises (Bauer and Swanson, 2023, orthogonalized series); FRED, Federal Reserve Bank of St. Louis (INDPRO, CPIAUCSL, CPILFESL, PPIACO, GS2, FEDFUNDS). [Data and methods](README.md) · [GitHub: code and data](https://github.com/liu118-oss/AEDS-6400-Blog/tree/main/posts/week-11).*

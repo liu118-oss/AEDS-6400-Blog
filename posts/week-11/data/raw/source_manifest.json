@@ -1,0 +1,37 @@
+{
+  "INDPRO.csv": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=INDPRO",
+    "downloaded": "2026-12-06",
+    "sha256": "a21151ab655b27472b4f1d0a0ff5d6f72d85f99334ca2b9527cc4d6629465554"
+  },
+  "CPIAUCSL.csv": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL",
+    "downloaded": "2026-12-06",
+    "sha256": "c9be2d4909ffd28d91f07df5d113151b0fe7ba602144ee6fd453d3bc8426efde"
+  },
+  "PPIACO.csv": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PPIACO",
+    "downloaded": "2026-12-06",
+    "sha256": "3db4fa3fa04d7e9ba59bc9ca5c2b1732db003c5af3eddeedd6bb2a0253ff9b80"
+  },
+  "GS2.csv": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS2",
+    "downloaded": "2026-12-06",
+    "sha256": "c95d89ea73d4d5f145cf8736f2366b112f31f1eae4e2340922fbfd5a08428a0e"
+  },
+  "FEDFUNDS.csv": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS",
+    "downloaded": "2026-12-06",
+    "sha256": "7e5e2231b51b81124cf04ec3b8bb9c0fa789fa61a18d0de72560683ab8c02849"
+  },
+  "monetary_policy_surprises.xlsx": {
+    "url": "https://www.frbsf.org/wp-content/uploads/monetary-policy-surprises-data.xlsx",
+    "downloaded": "2026-12-06",
+    "sha256": "708606624de050cdaf6fd850a320b38d45099ab7c2398e01ba12dcece5743668"
+  },
+  "CPILFESL.csv": {
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPILFESL",
+    "downloaded": "2026-12-06",
+    "sha256": "b9f2504703e841cc721242ffab7c638f2e26a97baec9783502c8b606e352f58c"
+  }
+}

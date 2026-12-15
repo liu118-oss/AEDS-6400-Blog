@@ -10,7 +10,80 @@
 <atom:link href="https://liu118-oss.github.io/AEDS-6400-Blog/index.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.10.18</generator>
-<lastBuildDate>Mon, 07 Dec 2026 05:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 14 Dec 2026 05:00:00 GMT</lastBuildDate>
+<item>
+  <title>How Long Does It Take for Rate Hikes to Cool Inflation?</title>
+  <dc:creator>Jin Liu</dc:creator>
+  <link>https://liu118-oss.github.io/AEDS-6400-Blog/posts/week-11/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="why-the-lag-is-hard-to-see" class="level2">
+<h2 class="anchored" data-anchor-id="why-the-lag-is-hard-to-see">Why the lag is hard to see</h2>
+<p>In March 2022, the Federal Reserve started raising interest rates faster than at any time in forty years. Headline inflation peaked 3 months later, in June 2022, at 9.0%. Core inflation, which leaves out food and energy, did not peak until September 2022. Did the rate hikes cause this, or did energy prices just fall on their own?</p>
+<p><strong>How long does it take for a surprise rate increase to bring prices down, and which prices move first?</strong> This matters because the Fed has to act long before it can see the results.</p>
+<p>The raw data cannot answer this. The Fed usually raises rates <em>because</em> it sees inflation coming, so high rates and rising prices often show up together. A vector autoregression (VAR) helps only partly. It predicts each variable from the past of all of them, but when rates rise unexpectedly, the model cannot tell whether the Fed chose to tighten or was simply reacting to news about prices and output. To separate the two, we need one extra assumption, and that assumption is what turns a VAR into a <em>structural</em> VAR.</p>
+</section>
+<section id="finding-the-surprise-in-a-rate-change" class="level2">
+<h2 class="anchored" data-anchor-id="finding-the-surprise-in-a-rate-change">Finding the surprise in a rate change</h2>
+<p>My VAR uses six monthly variables from 1988 to 2019 (383 months, stopping before COVID): a measure of Fed policy surprises, industrial production, headline CPI, core CPI, commodity prices and the two-year Treasury yield.</p>
+<p>The surprise measure comes from <a href="https://www.frbsf.org/research-and-insights/data-and-indicators/monetary-policy-surprises/">Bauer and Swanson (2023)</a>. Interest-rate futures prices already include the moves investors expect. The surprise is how much those prices change in the 30 minutes around a Fed announcement, after removing the part that could have been guessed from earlier economic data. For example, if markets expect a 0.25 point hike and the Fed raises rates by 0.50, the surprise is 0.25. No other economic news comes out in such a short window, so the change comes from the Fed.</p>
+<p>My key assumption is about order: <strong>the surprise comes first.</strong> Nothing else in the same month can change it, but all the other variables can react to it right away. A typical month’s surprise is about 5 basis points (one basis point is 0.01 percentage point), so I look at a 10 basis point surprise.</p>
+<p>Figure 1 shows why this matters. The textbook approach puts the two-year yield last and treats any unexplained jump in it as a policy shock. With that approach, prices are 0.12% <em>higher</em> two years after a rate increase (96% probability of a rise). Economists call this the “price puzzle”. It happens because the “shock” still includes the Fed reacting to inflation it already saw coming. With the surprise measure, prices go down instead.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://liu118-oss.github.io/AEDS-6400-Blog/posts/week-11/results/01_price_puzzle.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 1. Headline CPI after a rate shock, using two different assumptions. Lines are the middle estimates; shaded areas are 68% and 90% credible intervals.</figcaption>
+</figure>
+</div>
+</section>
+<section id="estimating-it-the-bayesian-way" class="level2">
+<h2 class="anchored" data-anchor-id="estimating-it-the-bayesian-way">Estimating it the Bayesian way</h2>
+<p>With 12 months of lags, each equation has 73 coefficients but only 371 months of data. If I estimated all of them freely, the model would end up fitting noise. The Bayesian approach starts from a <strong>prior</strong>, a belief held before looking at the data: each variable is probably close to its value last month, and what happened a year ago matters less than what happened last month. The <strong>likelihood</strong> measures how well a set of coefficients fits the data. Putting the two together gives the <strong>posterior</strong>, the range of coefficient values that fit both the prior and the data.</p>
+<p>The posterior is too complicated to write down as a formula, so I use <strong>Markov chain Monte Carlo (MCMC)</strong> to draw samples from it. The method I use, called a Gibbs sampler, breaks one hard problem into two easy ones and switches back and forth: guess the coefficients assuming we know how big the model’s errors are, then guess the size of the errors assuming we know the coefficients. After thousands of rounds, the guesses behave like draws from the posterior. I ran 4 chains, each from a different starting point, threw away the first 1,000 draws of each and kept 12,000 draws in total.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://liu118-oss.github.io/AEDS-6400-Blog/posts/week-11/results/02_convergence.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 2. Every kept draw of two key results. Each color is one chain.</figcaption>
+</figure>
+</div>
+<p>In Figure 2, the four chains overlap completely. R-hat compares the chains with each other: its largest value across all 533 results is 1.001, and anything near 1 means they agree. The effective sample size counts how many truly independent draws the chains are worth: the smallest is 9,278, far more than needed.</p>
+</section>
+<section id="headline-prices-fall-fast-core-prices-barely-move" class="level2">
+<h2 class="anchored" data-anchor-id="headline-prices-fall-fast-core-prices-barely-move">Headline prices fall fast, core prices barely move</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://liu118-oss.github.io/AEDS-6400-Blog/posts/week-11/results/03_responses.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 3. Responses to a 10 basis point surprise rate increase.</figcaption>
+</figure>
+</div>
+<p>In Figure 3, each line is the middle estimate, and the shaded bands are credible intervals: there is a 68% (dark) or 90% (light) probability that the true response lies inside them.</p>
+<p>After the surprise, the two-year yield rises by about 3 basis points in the same month (93% probability that it rises). Prices react quickly. Commodity prices fall by up to 0.32% within 5 months. Headline CPI hits its lowest point after just 2 months, 0.09% lower than it would otherwise be, and there is a 99% probability that it falls. Output reacts later: industrial production is lowest after 6 months, down 0.17% (88% probability of a decline), and returns to normal after about 30 months.</p>
+<p>Core prices are different. After 12 months, core CPI is only 0.014% lower, about 19% of the drop in headline CPI. Even after two years, the probability that core prices have fallen at all is only 68%. The quick drop in headline prices likely comes from energy and raw materials, whose prices change every day in markets. Most other prices change slowly.</p>
+<p>The 2022 experience, which was not used to estimate the model, looks similar. Headline inflation peaked 3 months after the first hike, and core inflation 6 months after. By December 2023, headline inflation had fallen 5.7 percentage points from its peak, 2.1 times as much as core inflation’s 2.7 points. Supply problems were also easing then, so this supports the model but does not prove it.</p>
+<p>There are limits. The results depend on my ordering assumption and on 1988–2019 patterns still holding today, and the ranges are wide because the surprise moves the two-year yield only a little.</p>
+</section>
+<section id="takeaway" class="level2">
+<h2 class="anchored" data-anchor-id="takeaway">Takeaway</h2>
+<p><strong>A surprise rate increase brings down fast-moving prices, like energy and commodities, within a few months, and slows output within about half a year. Core inflation, which the Fed watches closely, responds much more slowly, and even after two years it is not clear that it has fallen.</strong></p>
+<hr>
+<p><em>Data: Federal Reserve Bank of San Francisco, monetary policy surprises (Bauer and Swanson, 2023, orthogonalized series); FRED, Federal Reserve Bank of St.&nbsp;Louis (INDPRO, CPIAUCSL, CPILFESL, PPIACO, GS2, FEDFUNDS). <a href="README.md">Data and methods</a> · <a href="https://github.com/liu118-oss/AEDS-6400-Blog/tree/main/posts/week-11">GitHub: code and data</a>.</em></p>
+
+
+</section>
+
+ ]]></description>
+  <category>Python</category>
+  <category>Bayesian</category>
+  <category>VAR</category>
+  <category>monetary policy</category>
+  <category>inflation</category>
+  <guid>https://liu118-oss.github.io/AEDS-6400-Blog/posts/week-11/</guid>
+  <pubDate>Mon, 14 Dec 2026 05:00:00 GMT</pubDate>
+</item>
 <item>
   <title>Can a College’s Profile Predict What Its Graduates Earn?</title>
   <dc:creator>Jin Liu</dc:creator>
